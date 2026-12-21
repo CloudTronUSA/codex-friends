@@ -4,6 +4,14 @@ use super::*;
 
 impl ChatWidget {
     pub(super) fn on_dynamic_tool_item(&mut self, item: ThreadItemPayload) {
+        // What the friend says is shown above her head, not as a tool row.
+        if matches!(
+            &item,
+            ThreadItemPayload::DynamicToolCall { namespace: Some(namespace), .. }
+                if namespace == crate::friends::persona::NAMESPACE
+        ) {
+            return;
+        }
         let started = matches!(
             &item,
             ThreadItemPayload::DynamicToolCall {

@@ -863,6 +863,19 @@ pub enum TuiPetAnchor {
     ScreenBottom,
 }
 
+/// How often a friend speaks up while Codex works.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, JsonSchema, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum TuiFriendTalk {
+    /// One line with the final answer of a turn, and when the user is needed.
+    Quiet,
+    /// A reaction first, a line with every message, and now and then a remark during the work.
+    #[default]
+    Normal,
+    /// As `normal`, with a running commentary on the work every few steps.
+    Chatty,
+}
+
 /// Right-click text paste when the fullscreen TUI has no selection.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, JsonSchema, Default)]
 #[serde(rename_all = "lowercase")]
@@ -1148,6 +1161,18 @@ pub struct Tui {
     /// Defaults to `composer`, which follows the current TUI composer viewport.
     #[serde(default)]
     pub pet_anchor: TuiPetAnchor,
+
+    /// Friend who keeps the user company in the terminal, by id, or `none`.
+    ///
+    /// Ids resolve against CODEX_HOME/friends/<friend-id>/friend.json.
+    #[serde(default)]
+    pub friend: Option<String>,
+
+    /// How often the friend speaks up: `quiet`, `normal` or `chatty`.
+    ///
+    /// Unset uses what the friend's own friend.json says, else `normal`.
+    #[serde(default)]
+    pub friend_talk: Option<TuiFriendTalk>,
 
     /// Preferred layout for resume/fork session picker results.
     #[serde(default)]

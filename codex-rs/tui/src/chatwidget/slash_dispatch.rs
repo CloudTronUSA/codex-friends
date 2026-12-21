@@ -664,6 +664,9 @@ impl ChatWidget {
             SlashCommand::Pets => {
                 self.open_pets_picker();
             }
+            SlashCommand::Friends => {
+                self.open_friends_picker();
+            }
             SlashCommand::Ps => {
                 self.add_ps_output();
             }
@@ -1242,6 +1245,9 @@ impl ChatWidget {
             SlashCommand::Pets if !trimmed.is_empty() => {
                 self.select_pet_by_id(args);
             }
+            SlashCommand::Friends if !trimmed.is_empty() => {
+                self.friends_command(trimmed);
+            }
             _ => self.dispatch_command_from_source(cmd, source),
         }
         if source == SlashCommandDispatchSource::Live && cmd != SlashCommand::Goal {
@@ -1496,7 +1502,8 @@ impl ChatWidget {
             | SlashCommand::Config
             | SlashCommand::Theme
             | SlashCommand::Tui
-            | SlashCommand::Pets => QueueDrain::Stop,
+            | SlashCommand::Pets
+            | SlashCommand::Friends => QueueDrain::Stop,
         }
     }
 

@@ -143,6 +143,9 @@ impl Drop for Tui {
         if let Err(err) = self.clear_ambient_pet_image() {
             tracing::debug!(error = %err, "failed to clear ambient pet image on TUI drop");
         }
+        if let Err(err) = self.clear_friend_image() {
+            tracing::debug!(error = %err, "failed to clear friend image on TUI drop");
+        }
     }
 }
 
@@ -750,6 +753,7 @@ pub struct Tui {
     screen_size: ScreenSizePolicy,
     ambient_pet_image_state: crate::pets::PetImageRenderState,
     pet_picker_preview_image_state: crate::pets::PetImageRenderState,
+    friend_image_state: crate::friends::FriendImageState,
     pub(crate) retained_images: Vec<crate::transcript_image::ImagePlacement>,
     alt_saved_viewport: Option<ratatui::layout::Rect>,
     #[cfg(unix)]
@@ -847,6 +851,7 @@ impl Tui {
             screen_size: ScreenSizePolicy::default(),
             ambient_pet_image_state: crate::pets::PetImageRenderState::default(),
             pet_picker_preview_image_state: crate::pets::PetImageRenderState::default(),
+            friend_image_state: crate::friends::FriendImageState::default(),
             retained_images: Vec::new(),
             alt_saved_viewport: None,
             #[cfg(unix)]
@@ -1401,11 +1406,13 @@ impl Tui {
             ));
             if self.is_owned_screen()
                 && (self.ambient_pet_image_state.has_sixel_area()
-                    || self.pet_picker_preview_image_state.has_sixel_area())
+                    || self.pet_picker_preview_image_state.has_sixel_area()
+                    || self.friend_image_state.has_image())
             {
                 self.terminal.clear_visible_screen()?;
                 self.ambient_pet_image_state.forget_sixel_area();
                 self.pet_picker_preview_image_state.forget_sixel_area();
+                self.friend_image_state.forget_image();
             } else {
                 let _ = self.terminal.clear();
             }
@@ -1714,7 +1721,8 @@ impl Tui {
         let clear_sixel_on_resize = self.is_owned_screen()
             && screen_size != self.terminal.last_known_screen_size
             && (self.ambient_pet_image_state.has_sixel_area()
-                || self.pet_picker_preview_image_state.has_sixel_area());
+                || self.pet_picker_preview_image_state.has_sixel_area()
+                || self.friend_image_state.has_image());
         // Precompute inline viewport updates that need a cursor-position query before
         // entering the synchronized update, to avoid racing with the event reader.
         let mut pending_viewport_area = if clear_sixel_on_resize {
@@ -1765,6 +1773,7 @@ impl Tui {
                 // coordinates after the text redraw could overwrite the new layout.
                 self.ambient_pet_image_state.forget_sixel_area();
                 self.pet_picker_preview_image_state.forget_sixel_area();
+                self.friend_image_state.forget_image();
             } else if area != terminal.viewport_area {
                 // On startup, the old viewport can still be empty. Clear from the
                 // new viewport top so stale shell cells do not show through spaces.
@@ -1850,6 +1859,35 @@ impl Tui {
                 Err(err @ crate::pets::PetImageRenderError::Asset(_)) => Ok(Err(err)),
             }
         })??
+    }
+
+    /// Draw the friend's frame over the text frame just drawn, or erase it
+    /// when `request` is `None`, as one synchronized update.
+    pub(crate) fn draw_friend_image(
+        &mut self,
+        request: Option<crate::friends::FriendDraw>,
+    ) -> Result<()> {
+        if request.is_none() && !self.friend_image_state.has_image() {
+            return Ok(());
+        }
+        ensure_virtual_terminal_processing()?;
+        let terminal = &mut self.terminal;
+        let state = &mut self.friend_image_state;
+        stdout().sync_update(|_| {
+            crate::friends::render_friend_image(terminal.backend_mut(), state, request)
+        })?
+    }
+
+    pub(crate) fn clear_friend_image(&mut self) -> Result<()> {
+        if !self.friend_image_state.has_image() {
+            return Ok(());
+        }
+        ensure_virtual_terminal_processing()?;
+        crate::friends::render_friend_image(
+            self.terminal.backend_mut(),
+            &mut self.friend_image_state,
+            /*request*/ None,
+        )
     }
 
     pub fn clear_ambient_pet_image(

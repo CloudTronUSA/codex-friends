@@ -110,6 +110,22 @@ pub fn tui_pet_edit(name: &str) -> ConfigEdit {
     }
 }
 
+/// Produces a config edit that sets [tui].friend = "<id>".
+pub fn tui_friend_edit(id: &str) -> ConfigEdit {
+    ConfigEdit::SetPath {
+        segments: vec!["tui".to_string(), "friend".to_string()],
+        value: value(id.to_string()),
+    }
+}
+
+/// Produces a config edit that sets [tui].friend_talk = "<quiet|normal|chatty>".
+pub fn tui_friend_talk_edit(talk: &str) -> ConfigEdit {
+    ConfigEdit::SetPath {
+        segments: vec!["tui".to_string(), "friend_talk".to_string()],
+        value: value(talk.to_string()),
+    }
+}
+
 /// Produces a config edit that sets `[tui].session_picker_view = "<mode>"`.
 pub fn session_picker_view_edit(mode: SessionPickerViewMode) -> ConfigEdit {
     ConfigEdit::SetPath {

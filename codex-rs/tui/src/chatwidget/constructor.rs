@@ -323,6 +323,8 @@ impl ChatWidget {
             pet_selection_load_request_id: None,
             #[cfg(test)]
             pet_image_support_override: None,
+            friend: None,
+            friend_load_generation: None,
             thread_id: None,
             pending_cloud_thread: None,
             cloud_task_login: Default::default(),
@@ -431,6 +433,7 @@ impl ChatWidget {
         widget.sync_plugins_command_enabled();
         widget.sync_goal_command_enabled();
         widget.sync_pets_enabled();
+        widget.start_configured_friend_load_if_needed();
         widget
             .bottom_pane
             .set_dot_command_enabled(widget.config.features.enabled(Feature::TuiDots));

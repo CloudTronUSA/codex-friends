@@ -142,6 +142,11 @@ impl ChatWidget {
         {
             pet.set_animations_enabled(tui.animations);
         }
+        if setting == ConfigToggle::Animations
+            && let Some(friend) = &self.friend
+        {
+            friend.set_animations_enabled(tui.animations);
+        }
     }
 
     pub(crate) fn observe_config_editor_transition_key_event(&mut self, key: KeyEvent) {

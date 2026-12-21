@@ -966,6 +966,38 @@ impl App {
             .await;
             return;
         }
+        if let ServerRequest::DynamicToolCall { request_id, params } = &request
+            && params.namespace.as_deref() == Some(crate::friends::persona::NAMESPACE)
+        {
+            // The model speaking for the friend: answered here and now.
+            let key = (backend_id, request_id.clone());
+            if self.threads.dynamic_tool_tasks.contains_key(&key) {
+                return;
+            }
+            let response = self
+                .chat_widget
+                .friend_tool_call(&params.tool, &params.arguments);
+            let generation = uuid::Uuid::new_v4();
+            self.threads.dynamic_tool_tasks.insert(
+                key,
+                super::dynamic_tool_tasks::DynamicToolTask {
+                    source: params.thread_id.clone(),
+                    deferred: None,
+                    generation,
+                    reply: buffered_request.reply,
+                    task: None,
+                },
+            );
+            self.saved_openings
+                .tx
+                .send(AppEvent::DynamicToolCallCompleted {
+                    backend_id,
+                    generation,
+                    request_id: request_id.clone(),
+                    response,
+                });
+            return;
+        }
         if let ServerRequest::DynamicToolCall { request_id, params } = &request {
             let tui_tool = params.namespace.as_deref() == Some(crate::dynamic_tools::NAMESPACE);
             // Another client may own this request on a shared server.

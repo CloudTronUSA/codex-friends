@@ -457,10 +457,12 @@ impl ChatWidget {
             }
             options.warning_count = self.warning_display_state.count;
             options.textarea_right_reserve = right_reserve;
-            if let Some(pet) = &self.ambient_pet
-                && pet.image_protocol() == Some(crate::pets::ImageProtocol::Sixel)
-                && self.bottom_pane.no_modal_or_popup_active()
-            {
+            let friend_on_screen = self.friend_wrap_reserved_cols().is_some();
+            let sixel_pet = self
+                .ambient_pet
+                .as_ref()
+                .is_some_and(|pet| pet.image_protocol() == Some(crate::pets::ImageProtocol::Sixel));
+            if (friend_on_screen || sixel_pet) && self.bottom_pane.no_modal_or_popup_active() {
                 options.surface_right_reserve =
                     right_reserve.saturating_sub(AMBIENT_PET_WRAP_GAP_COLUMNS);
             }

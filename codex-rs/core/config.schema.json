@@ -5810,6 +5810,20 @@
           },
           "description": "Individual visual effects. Each also requires animations to be enabled."
         },
+        "friend": {
+          "default": null,
+          "description": "Friend who keeps the user company in the terminal, by id, or `none`.\n\nIds resolve against CODEX_HOME/friends/<friend-id>/friend.json.",
+          "type": "string"
+        },
+        "friend_talk": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TuiFriendTalk"
+            }
+          ],
+          "default": null,
+          "description": "How often the friend speaks up: `quiet`, `normal` or `chatty`.\n\nUnset uses what the friend's own friend.json says, else `normal`."
+        },
         "fullscreen_transcript": {
           "default": true,
           "description": "Own the fullscreen transcript, including scrolling, selection, and search. Defaults to `true`; alternate-screen restrictions take precedence.",
@@ -6780,6 +6794,32 @@
         }
       },
       "type": "object"
+    },
+    "TuiFriendTalk": {
+      "description": "How often a friend speaks up while Codex works.",
+      "oneOf": [
+        {
+          "description": "One line with the final answer of a turn, and when the user is needed.",
+          "enum": [
+            "quiet"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A reaction first, a line with every message, and now and then a remark during the work.",
+          "enum": [
+            "normal"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "As `normal`, with a running commentary on the work every few steps.",
+          "enum": [
+            "chatty"
+          ],
+          "type": "string"
+        }
+      ]
     },
     "TuiGlobalKeymap": {
       "additionalProperties": false,

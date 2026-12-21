@@ -3765,6 +3765,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "codex-friend-model3d"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "codex-git-attribution"
 version = "0.0.0"
 dependencies = [
@@ -5530,6 +5541,7 @@ dependencies = [
  "codex-features",
  "codex-feedback",
  "codex-file-search",
+ "codex-friend-model3d",
  "codex-git-utils",
  "codex-history",
  "codex-http-client",
@@ -5568,6 +5580,7 @@ dependencies = [
  "codex-utils-path-uri",
  "codex-utils-plugins",
  "codex-utils-process",
+ "codex-utils-rustls-provider",
  "codex-utils-sandbox-summary",
  "codex-utils-sleep-inhibitor",
  "codex-utils-string",

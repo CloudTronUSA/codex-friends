@@ -70,6 +70,8 @@ pub enum SlashCommand {
     Theme,
     #[strum(to_string = "pets", serialize = "pet")]
     Pets,
+    #[strum(to_string = "friends", serialize = "friend")]
+    Friends,
     Mcp,
     Apps,
     Plugins,
@@ -133,6 +135,9 @@ impl SlashCommand {
             SlashCommand::Statusline => "configure which items appear in the status line",
             SlashCommand::Theme => "choose a syntax highlighting theme",
             SlashCommand::Pets => "choose or hide the terminal pet",
+            SlashCommand::Friends => {
+                "choose who keeps you company in the terminal, and how much they talk"
+            }
             SlashCommand::Ps => "list background terminals",
             SlashCommand::Stop => "stop all background terminals",
             SlashCommand::MemoryDrop => "DO NOT USE",
@@ -200,6 +205,7 @@ impl SlashCommand {
                 | SlashCommand::Pwd
                 | SlashCommand::Usage
                 | SlashCommand::Pets
+                | SlashCommand::Friends
                 | SlashCommand::Side
                 | SlashCommand::Btw
                 | SlashCommand::Resume
@@ -334,7 +340,10 @@ impl SlashCommand {
             SlashCommand::TestApproval => true,
             SlashCommand::Dot => true,
             SlashCommand::Agents | SlashCommand::MultiAgents => true,
-            SlashCommand::Config | SlashCommand::Theme | SlashCommand::Pets => false,
+            SlashCommand::Config
+            | SlashCommand::Theme
+            | SlashCommand::Pets
+            | SlashCommand::Friends => false,
         }
     }
 
@@ -378,6 +387,12 @@ mod tests {
     fn pet_alias_parses_to_pets_command() {
         assert_eq!(SlashCommand::Pets.command(), "pets");
         assert_eq!(SlashCommand::from_str("pet"), Ok(SlashCommand::Pets));
+    }
+
+    #[test]
+    fn friend_alias_parses_to_friends_command() {
+        assert_eq!(SlashCommand::Friends.command(), "friends");
+        assert_eq!(SlashCommand::from_str("friend"), Ok(SlashCommand::Friends));
     }
 
     #[test]

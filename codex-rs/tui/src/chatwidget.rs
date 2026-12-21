@@ -301,6 +301,8 @@ use self::mcp_startup::McpStartupStatus;
 mod misalignment_policy;
 pub(crate) use misalignment_policy::MisalignmentReview;
 pub(crate) use misalignment_policy::MisalignmentTurnSource;
+mod friends;
+pub(crate) use self::friends::FriendLoadGeneration;
 mod pets;
 pub(crate) use self::pets::ConfiguredPetLoadGeneration;
 mod session_flow;
@@ -741,6 +743,9 @@ pub(crate) struct ChatWidget {
     pet_selection_load_request_id: Option<u64>,
     #[cfg(test)]
     pet_image_support_override: Option<crate::pets::PetImageSupport>,
+    // The friend keeping the user company, drawn at the right edge above the composer.
+    friend: Option<crate::friends::Friend>,
+    friend_load_generation: Option<FriendLoadGeneration>,
     thread_id: Option<ThreadId>,
     /// Selected Cloud thread before its first session arrives. Keep the configured ID
     /// empty so startup and queued input continue to wait for server settings.
@@ -1302,6 +1307,7 @@ impl ChatWidget {
         self.flush_realtime_transcript_history();
         self.refresh_realtime_microphone_level();
         self.tick_ambient_pet();
+        self.tick_friend();
         self.refresh_goal_status_indicator_for_time_tick();
         if self.terminal_title_shows_action_required() != self.last_terminal_title_requires_action {
             self.refresh_terminal_title();

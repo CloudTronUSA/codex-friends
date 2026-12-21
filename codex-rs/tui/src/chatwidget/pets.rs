@@ -144,6 +144,10 @@ impl ChatWidget {
         if !self.bottom_pane.no_modal_or_popup_active() {
             return None;
         }
+        // A friend on screen stands where the pet would; the pet waits.
+        if self.friend_wrap_reserved_cols().is_some() {
+            return None;
+        }
 
         let anchor_bottom_y = match self.local_settings.tui.pet_anchor {
             TuiPetAnchor::Composer => composer_bottom_y,
@@ -154,6 +158,9 @@ impl ChatWidget {
     }
 
     pub(super) fn ambient_pet_wrap_reserved_cols(&self) -> u16 {
+        if let Some(columns) = self.friend_wrap_reserved_cols() {
+            return columns;
+        }
         self.ambient_pet
             .as_ref()
             .filter(|pet| pet.image_enabled())

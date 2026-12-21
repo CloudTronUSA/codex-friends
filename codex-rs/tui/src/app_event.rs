@@ -1224,6 +1224,32 @@ pub(crate) enum AppEvent {
         result: Result<Option<crate::pets::AmbientPet>, String>,
     },
 
+    /// Load a friend the user just chose; the choice is saved once the friend loads.
+    FriendSelected {
+        friend_id: String,
+    },
+
+    /// Save that the user wants no friend and take the friend off screen.
+    FriendDismissed,
+
+    /// Open the dialog that sets how much the friend talks.
+    OpenFriendTalkPicker,
+
+    /// Save how much the friend talks; it holds from the next turn.
+    FriendTalkSelected {
+        talk: codex_config::types::TuiFriendTalk,
+    },
+
+    /// Result of loading a friend, at startup or after a choice.
+    FriendLoaded {
+        generation: crate::chatwidget::FriendLoadGeneration,
+        friend_id: String,
+        /// Whether the user chose her just now, as against her being the
+        /// friend already named in the settings.
+        chosen_now: bool,
+        result: Result<crate::friends::Friend, String>,
+    },
+
     /// Refresh app connector state and mention bindings.
     RefreshConnectors {
         force_refetch: bool,

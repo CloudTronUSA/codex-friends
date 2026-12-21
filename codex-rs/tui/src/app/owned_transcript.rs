@@ -1411,7 +1411,8 @@ impl App {
     pub(super) fn refresh_owned_transcript(&mut self, tui: &mut tui::Tui) -> Result<()> {
         let size = tui.prepare_draw_size()?;
         let rendered_area = self.render_owned_transcript(tui, size)?;
-        self.draw_pet_images(tui, size, rendered_area)
+        self.draw_pet_images(tui, size, rendered_area)?;
+        self.draw_friend_image(tui, size, rendered_area)
     }
 
     /// Keep modal input ownership while allowing selection, copying, and disclosure in the visible transcript.

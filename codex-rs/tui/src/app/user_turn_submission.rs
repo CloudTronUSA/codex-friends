@@ -63,6 +63,7 @@ pub(super) async fn try_submit_user_turn(
     let preflight = |model: &str| app.daybreak_program_for_turn(thread_id, model);
     let settings_supported = app_server.thread_settings_update_supported;
     let start_settings = || turn_start_settings(app, thread_id, op, settings_supported);
+    app_server.friend_talk = app.chat_widget.friend_talk_for_turn();
     let result = app_server
         .submit_user_message(
             thread_id,

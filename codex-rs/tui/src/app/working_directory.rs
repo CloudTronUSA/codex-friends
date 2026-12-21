@@ -752,6 +752,9 @@ impl App {
         if let Err(error) = tui.clear_ambient_pet_image() {
             tracing::warn!(%error, "failed to clear ambient pet image");
         }
+        if let Err(error) = tui.clear_friend_image() {
+            tracing::warn!(%error, "failed to clear friend image");
+        }
         let attach_widget = App::replace_chat_widget_with_app_server_thread;
         let (lineage, message) = (ThreadAttachPresentation::SessionLineage, None);
         if let Err(error) = attach_widget(self, tui, started, lineage, message).await {

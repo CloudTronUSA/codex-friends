@@ -265,6 +265,7 @@ pub(crate) use new_session::has_launch_setting;
 mod archived_thread;
 mod clipboard;
 mod footer_selection;
+mod friends;
 mod native_history;
 mod owned_transcript;
 mod pending_interactive_replay;
@@ -1617,6 +1618,7 @@ impl App {
                         {
                             let area = self.render_chat_widget_frame(tui, screen_size)?;
                             self.draw_pet_images(tui, screen_size, area)?;
+                            self.draw_friend_image(tui, screen_size, area)?;
                             self.chat_widget.finish_typing_preview();
                         } else {
                             tui.defer_screen_size(screen_size);
@@ -1666,6 +1668,7 @@ impl App {
                         self.discard_startup_modal_input(tui)?;
                     }
                     self.draw_pet_images(tui, screen_size, rendered_area)?;
+                    self.draw_friend_image(tui, screen_size, rendered_area)?;
                     if self.chat_widget.external_editor_state() == ExternalEditorState::Requested {
                         self.chat_widget
                             .set_external_editor_state(ExternalEditorState::Active);
@@ -1739,6 +1742,7 @@ impl App {
 
     pub(super) fn show_shutdown_feedback(&mut self, tui: &mut tui::Tui) -> Result<()> {
         self.disable_ambient_pet_before_shutdown(tui)?;
+        self.hide_friend_before_shutdown(tui)?;
         self.chat_widget.show_shutdown_in_progress();
         let screen_size = tui.prepare_draw_size()?;
         self.handle_draw_pre_render(tui, screen_size)?;

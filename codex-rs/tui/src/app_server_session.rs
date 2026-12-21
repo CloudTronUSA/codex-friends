@@ -362,6 +362,7 @@ pub(crate) async fn request_thread_start_with_history_fallback(
                     error = %source.message,
                     "app server does not support TUI dynamic tools; starting without them"
                 );
+                crate::friends::persona::remove_from(&mut params);
                 params.dynamic_tools = None;
                 request_id = RequestId::String(format!("legacy-thread-start-{}", Uuid::new_v4()));
             }
@@ -443,6 +444,8 @@ pub(crate) struct AppServerSession {
     pub(crate) model_provider_override: Option<String>,
     history_support: ThreadHistorySupport,
     pub(crate) thread_settings_update_supported: bool,
+    /// How often the friend on screen speaks, sent along with each turn.
+    pub(crate) friend_talk: Option<codex_config::types::TuiFriendTalk>,
     cloud_turn_settings: user_message_submission::PendingCloudTurnSettings,
     default_model: Option<String>,
     available_models: Vec<ModelPreset>,
@@ -749,6 +752,7 @@ impl AppServerSession {
             model_provider_override: None,
             history_support: ThreadHistorySupport::Paginated,
             thread_settings_update_supported: true,
+            friend_talk: None,
             cloud_turn_settings: Default::default(),
             default_model: None,
             available_models: Vec::new(),
@@ -1518,6 +1522,7 @@ impl AppServerSession {
                 .check_namespace(&self.request_handle, &config.cwd)
                 .await?;
             self.thread_tool_transport().configure(&mut params);
+            crate::friends::persona::configure(&mut params, local_settings);
         }
         let request_handle = self.request_handle();
         let environment = if self.thread_params_mode == ThreadParamsMode::Cloud {
@@ -2464,6 +2469,7 @@ impl AppServerSession {
             cyber_access_program,
             ..TurnStartParams::default()
         };
+        crate::friends::persona::add_turn_context(&mut params, self.friend_talk);
         if self.thread_params_mode.settings_owner() == ThreadSettingsOwner::Client {
             let (sandbox_policy, permissions) =
                 turn_permissions_overrides(permissions_override, cwd.as_path())?;
@@ -2955,6 +2961,7 @@ pub(crate) async fn start_thread_with_request_handle(
         launch_choices.configure(&mut params);
         params.daybreak_enabled = (config.daybreak_enabled && !config.ephemeral).then_some(true);
         thread_tool_transport.configure(&mut params);
+        crate::friends::persona::configure(&mut params, local_settings);
     }
     let (response, _history_support, task_tools_available) =
         request_thread_start_in_environment(&request_handle, request_id, params, environment)

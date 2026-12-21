@@ -1847,6 +1847,27 @@ impl App {
             } => {
                 self.handle_configured_pet_loaded(tui, generation, pet_id, result);
             }
+            AppEvent::FriendSelected { friend_id } => {
+                self.handle_friend_selected(friend_id);
+            }
+            AppEvent::FriendDismissed => {
+                self.handle_friend_dismissed(tui).await;
+            }
+            AppEvent::OpenFriendTalkPicker => {
+                self.chat_widget.open_friend_talk_picker();
+            }
+            AppEvent::FriendTalkSelected { talk } => {
+                self.handle_friend_talk_selected(tui, talk).await;
+            }
+            AppEvent::FriendLoaded {
+                generation,
+                friend_id,
+                chosen_now,
+                result,
+            } => {
+                self.handle_friend_loaded(tui, generation, friend_id, chosen_now, result)
+                    .await;
+            }
             AppEvent::RefreshConnectors { force_refetch } => {
                 self.chat_widget.refresh_connectors(force_refetch);
             }
