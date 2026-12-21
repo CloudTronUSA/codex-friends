@@ -6,17 +6,15 @@ Codex itself does not change. Its messages stay plain and professional; everythi
 
 A friend is drawn with sixel, so it needs a terminal that draws sixel images, such as Windows Terminal 1.22 or newer.
 
-## Install a friend
+## Try the example
 
-A friend is a folder: a `friend.json` with the model and actions it names beside it. Copy the folder into the `friends` folder of your Codex home:
+[`examples/friends`](../examples/friends) holds a complete friend in two outfits. Copy a folder into the `friends` folder of your Codex home:
 
 ```shell
-cp -r my-friend ~/.codex/friends/
+cp -r examples/friends/misaka ~/.codex/friends/
 ```
 
 Then start Codex and type `/friends`.
-
-To use friends from where they are kept instead of copying them, point `CODEX_FRIENDS_DIR` at a folder of friends. It is looked in before the Codex home.
 
 ## Choosing a friend
 
@@ -28,40 +26,38 @@ The choice is kept in `config.toml`:
 
 ```toml
 [tui]
-friend = "my-friend"
+friend = "misaka"
 ```
 
-A friend takes effect in the session it is chosen in. Its lines start with the next thread, because the tool the model speaks through is given to a thread when the thread starts.
-
-A friend stands where a terminal pet would: on the composer, or at the bottom of the screen with `pet_anchor = "screen-bottom"`. While a friend is on screen, the pet waits.
+A friend takes effect in the session it is chosen in. Its lines start with the next thread.
 
 ## How much a friend talks
 
 There are three settings:
 
-- `quiet`: one line with the final answer of a turn, and when you are needed.
-- `normal`: a reaction first, a line with each message Codex writes, and a remark now and then during the work.
+- `quiet`: one line with the final answer of a turn, plus when the agent needs your attention.
+- `normal`: respond to your prompts immediately, then one line with each message Codex writes, and a remark now and then during the work.
 - `chatty`: all of that, and a running commentary every few steps.
 
-Set it with `/friends quiet`, `/friends normal` or `/friends chatty`, or pick from a list with `/friends talk`. A change holds from your next message. The setting is kept in `config.toml`:
+Set it with `/friends quiet`, `/friends normal` or `/friends chatty`, or pick from a list with `/friends talk`. A change holds from your next message. 
+
+The setting is kept in `config.toml`:
 
 ```toml
 [tui]
 friend_talk = "chatty"
 ```
 
-A friend file can name its own default with `"talk"`. Your setting wins over it.
+A friend file can set its own default with `"talk"` parameter. User setting will override it.
 
 ## Voice
 
-A friend with a `voice` in its friend file is spoken aloud by a speech service. Two are supported:
+A friend with a `voice` set in its friend file can say its lines aloud. Two TTS services are supported:
 
-- [ElevenLabs](https://elevenlabs.io) (`"provider": "elevenlabs"`, the default).
-- [MOSS](https://platform.moss.cn) (`"provider": "moss"`).
+- [ElevenLabs](https://elevenlabs.io) (`"provider": "elevenlabs"`, the default, better quality, much more expensive).
+- [MOSS](https://platform.moss.cn) (`"provider": "moss"`, decent quality, much cheaper).
 
-Either way the line is streamed: it starts playing as soon as the first of it arrives.
-
-The voice belongs to the friend; the key to the service is yours. Put it in a file in your Codex home, beside `auth.json`: `auth-elevenlabs.json` for ElevenLabs, `auth-moss.json` for MOSS.
+You need to provide an API key for the service you want to use. Put it in your Codex home as `auth-elevenlabs.json` or `auth-moss.json`:
 
 ```json
 {
@@ -75,36 +71,37 @@ The voice belongs to the friend; the key to the service is yours. Put it in a fi
 }
 ```
 
-The environment variable of the same name is used instead when it is set. Without a voice or without a key the friend's lines are shown and not spoken, and everything else works the same. Sound is played on macOS and Windows.
+Without a voice or without a key the friend's lines are shown and not spoken.
 
 ## Making a friend
 
-A friend is a folder whose name is the friend's id. It holds three files:
+A friend is a folder whose name is the friend's id. It should contain three files:
 
-- `friend.json`: everything about the character.
-- a model, as a `.glb` file.
-- an actions file: the character's motions, as keyframes.
+- a character profile called `friend.json`.
+- a 3d model of the character, in `.glb` format.
+- an actions file that describes the character's motions as keyframes.
 
 The id may not be one of the words `/friends` takes as commands: `off`, `none`, `alone`, `hide`, `talk`, `quiet`, `normal`, `chatty`.
 
-Nothing about a character lives in Codex. The renderer and the instructions the model is given are built from the friend file alone, so a new character needs no change to the code.
+IT IS STRONGLY RECOMMENDED to use an AI agent to create the character profile, model and actions. Tuning the rendering details and actions by hand is very difficult.
 
 ### friend.json
 
 ```json
 {
-  "displayName": "Robin",
+  "displayName": "Misaka Mikoto",
   "description": "Shown under the name in the list of friends",
   "rows": 18,
   "talk": "normal",
-  "persona": "Who Robin is and how Robin talks, for the model.",
+  "persona": "Who Misaka Mikoto is and how she talks. Will be provided to the agent.",
   "speech": {
     "language": "Japanese",
     "subtitles": "English"
   },
   "voice": {
-    "provider": "elevenlabs",
-    "voiceId": "a voice of that service"
+    "provider": "elevenlabs or moss",
+    "voiceId": "voice id of the service",
+    "model": "tts model"
   },
   "model": {
     "file": "model.glb",
@@ -121,21 +118,25 @@ Nothing about a character lives in Codex. The renderer and the instructions the 
 }
 ```
 
-Only `model` and `motion` are required, with the keys shown in them. Paths are relative to the friend file.
+Paths are relative to the friend file.
 
-- `displayName`: the name the friend goes by, in the list and in the model's instructions. By default, the folder's name.
+Only `model` and `motion` are required, with the keys shown in them.
+
+- `displayName`: the name the friend goes by, in the list and in the model's instructions.
 - `rows`: height in terminal rows when the window has room, from 8 to 40. By default 18.
-- `talk`: how much the friend talks unless you have said otherwise.
-- `persona`: who the friend is. This is the prompt: character, way of speaking, attitude to the user and to the work, and a few sample lines. The instructions around it are the same for every friend and say nothing about any one of them.
-- `speech.language`: the language the friend's lines are in. Left out, the friend speaks the language you write in.
-- `speech.subtitles`: a second language. When set, every line comes with a faithful translation into it, and the translation is what is shown above the friend while the line is spoken.
-- `voice`: the voice the friend speaks in. `provider` is `elevenlabs` (the default) or `moss`, `voiceId` a voice of that service, `model` the speech model if it is not to be the service's usual one, and `language` the language the voice pronounces lines in, as the service names it, for a service that is told (MOSS).
+- `talk`: how much the friend talks. User setting overrides it. One of `quiet`, `normal` or `chatty`.
+- `persona`: character prompt. defines the character, way of speaking, attitude to the user and to the work. Describe how the character talks instead of quoting sample lines. For a well-known character, let the model use what it knows.
+- `speech.language`: the language the friend's SPOKEN lines are in. Left out, the friend speaks the language you write in.
+- `speech.subtitles`: the language for subtitles. If left out, the subtitle shows the exact spoken text. If set, the spoken text is translated to that language for the subtitle by the same model that does the work.
+- `voice.voiceId`: the voice the friend speaks in. Must obtain from the TTS service you choose. See https://platform.moss.cn/en/docs/scenarios/voice-clone and https://elevenlabs.io/docs/eleven-api/guides/how-to/voices/instant-voice-cloning.
+- `voice.provider`: `elevenlabs` (the default) or `moss`
+- `voice.model`: the speech model, optional. By default, ElevenLabs uses `eleven_v4_turbo` and MOSS uses `moss-tts-2.0-flash-preview`.
 
 ### model
 
-`model` says which mesh to load and how it is drawn.
+The `model` section of the character profile defines which mesh to load and how it is drawn. 
 
-- `file`: the `.glb` file.
+- `file`: path to the `.glb` file.
 - `framing`: the view the friend is drawn in. `center` is the point the camera looks at, `height` the height of model space in view, `aspect` the picture's width over its height, and `pitch` how far the camera looks down, in degrees.
 - `light`: `direction`, `intensity` and `ambient` of the key light. The direction is relative to the camera.
 - `defaultMaterial`, `materials`: toon shading, for every material and by material name. The settings follow the [MToon](https://github.com/vrm-c/vrm-specification/tree/master/specification/VRMC_materials_mtoon-1.0) shading model: `shadeColor`, `shadeSaturation`, `shadingShift`, `shadingToony`, `shade2Color`, `shade2Step`, `minLight`, `rimColor`, `rimWidth`, `rimLightingMix`, `outlineWidth`, `outlineColor`, `outlineLightingMix`, `outlineSaturation`, `outlineZOffset`, `doubleSided`, `sphereNormals`. Colours are sRGB. A setting left out of an entry in `materials` takes the built-in default, not the one in `defaultMaterial`.

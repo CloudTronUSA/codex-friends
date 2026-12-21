@@ -13,3 +13,5 @@ codex-rs/tui/tools/ui_tree/vendor/unifont/unifont-16.0.04.hex.gz
 codex-rs/tui/tools/ui_tree/vendor/unifont/unifont-16.0.04.woff2
 codex-rs/tui/tools/ui_tree/vendor/unifont/unifont_upper-16.0.04.hex.gz
 codex-rs/tui/tools/ui_tree/vendor/unifont/unifont_upper-16.0.04.woff2
+examples/friends/misaka/actions.json
+examples/friends/misaka-winter/actions.json
