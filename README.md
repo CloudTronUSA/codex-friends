@@ -1,81 +1,64 @@
-<p align="center"><strong>Codex CLI</strong> is a coding agent from OpenAI that runs locally on your computer.
-<p align="center">
-  <img src="https://github.com/openai/codex/blob/main/.github/codex-cli-splash.png" alt="Codex CLI splash" width="80%" />
-</p>
-</br>
-If you want Codex in your code editor (VS Code, Cursor, Windsurf), <a href="https://developers.openai.com/codex/ide">install in your IDE.</a>
-</br>If you want the desktop app experience, run <code>codex app</code> or visit <a href="https://chatgpt.com/codex?app-landing-page=true">the Codex App page</a>.
-</br>If you are looking for the <em>cloud-based agent</em> from OpenAI, <strong>Codex Web</strong>, go to <a href="https://chatgpt.com/codex">chatgpt.com/codex</a>.</p>
+# Codex Friends
 
----
+A fork of [Codex CLI](https://github.com/openai/codex) that adds **friends**: an animated 3D character who stands in your terminal while the agent works, moves with what it is doing, and talks to you in character, out loud.
 
-## Quickstart
+Everything else is Codex 0.179.0, unchanged. For Codex itself, see the [upstream README](https://github.com/openai/codex#readme) and the [Codex documentation](https://developers.openai.com/codex).
 
-### Installing and running Codex CLI
+## What is added
 
-Run the following on Mac or Linux to install Codex CLI:
+- **A live 3D character in the terminal.** A glTF model is drawn above the composer, in the terminal itself, as sixel. It is toon shaded: shade bands, rim light, outlines, and the shadow hair drops on a face.
+- **Motion that follows the work.** The friend idles, thinks, works and waits on you as Codex does. The agent can cue a gesture for success, for failure, or to get your attention. Actions blend into each other, hair swings on springs, and skirts and capes are simulated as cloth.
+- **A face.** The friend blinks, looks at you, wears the eyes and mouth of the emotion the agent names, and moves its mouth with the loudness of its voice.
+- **Lines written by the agent.** The same model that does the work also writes what the friend says, through a tool named `friend.say`. Codex's own messages stay plain and professional; everything with personality goes through the friend.
+- **Subtitles.** A friend can speak one language and be subtitled in another. The subtitle is shown above the friend's head while the line is spoken.
+- **A voice.** Lines are spoken aloud, streamed from [ElevenLabs](https://elevenlabs.io) or [MOSS](https://platform.moss.cn), whichever the friend names.
+- **`/friends`.** Choose who keeps you company and how much they talk: `quiet`, `normal` or `chatty`.
+- **One file per character.** Persona, language, voice, shading, rig, actions and emotions all live in a `friend.json`. No character is built into the code, so a new one needs no code change.
+- **Tools for making a friend.** `preview` draws a friend in the terminal or to PNG. `import_motion` fits motion-capture recordings (BVH, or Collada) to a friend's own body.
 
-```shell
-curl -fsSL https://chatgpt.com/codex/install.sh | sh
-```
+## What you need
 
-Run the following on Windows to install Codex CLI:
+- A terminal that draws sixel images, such as Windows Terminal 1.22 or newer.
+- The regular Codex CLI, installed and signed in. A build from this repository uses its background server, login and settings.
+- A Rust toolchain, to build.
 
-```shell
-powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
-```
+This fork has been built and run on Windows only. Spoken lines are played on macOS and Windows.
 
-The standalone installers download from `https://releases.openai.com/codex` by default and fall back to GitHub Releases if a metadata or asset download is unavailable. To force GitHub Releases, set `CODEX_INSTALLER_USE_RELEASES_OPENAI_COM` to `false` (`0` and `no` are also accepted):
-
-```shell
-curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_INSTALLER_USE_RELEASES_OPENAI_COM=false sh
-```
-
-```powershell
-$env:CODEX_INSTALLER_USE_RELEASES_OPENAI_COM='false'; irm https://chatgpt.com/codex/install.ps1 | iex
-```
-
-Codex CLI can also be installed via the following package managers:
+## Build
 
 ```shell
-# Install using npm
-npm install -g @openai/codex
+git clone https://github.com/CloudTronUSA/codex-friends.git
+cd codex-friends/codex-rs
+cargo build -p codex-cli --bin codex
 ```
+
+The result is `target/debug/codex`. Run it in place of your installed `codex`.
+
+## Add a friend
+
+This repository does not ship a character yet. A friend is a folder with a `friend.json`, a model and an actions file; [docs/friends.md](./docs/friends.md) describes how to make one.
+
+Put the folder in the `friends` folder of your Codex home, start Codex, and choose it:
 
 ```shell
-# Install using Homebrew
-brew install --cask codex
+cp -r my-friend ~/.codex/friends/
 ```
 
-Then simply run `codex` to get started.
+```text
+/friends            list the friends you have
+/friends my-friend  choose one
+/friends chatty     more commentary (or quiet, normal)
+/friends off        work alone
+```
 
-<details>
-<summary>You can also go to the <a href="https://github.com/openai/codex/releases/latest">latest GitHub Release</a> and download the appropriate binary for your platform.</summary>
+To hear a friend, put your own key for its speech service beside `auth.json` in your Codex home: `auth-elevenlabs.json` holding `ELEVENLABS_API_KEY`, or `auth-moss.json` holding `MOSS_API_KEY`. Without a key the lines are shown and not spoken.
 
-Each GitHub Release contains many executables, but in practice, you likely want one of these:
+## Where the code is
 
-- macOS
-  - Apple Silicon/arm64: `codex-aarch64-apple-darwin.tar.gz`
-  - x86_64 (older Mac hardware): `codex-x86_64-apple-darwin.tar.gz`
-- Linux
-  - x86_64: `codex-x86_64-unknown-linux-musl.tar.gz`
-  - arm64: `codex-aarch64-unknown-linux-musl.tar.gz`
+- [`codex-rs/friend-model3d`](./codex-rs/friend-model3d): the renderer. Model loading, toon shading, animation, springs and cloth, and sixel output.
+- [`codex-rs/tui/src/friends`](./codex-rs/tui/src/friends): the friend in the terminal UI. The friend file, the instructions and tool the agent is given, the voice, and the picker.
+- [`docs/friends.md`](./docs/friends.md): using friends, and everything a `friend.json` can say.
 
-Each archive contains a single entry with the platform baked into the name (e.g., `codex-x86_64-unknown-linux-musl`), so you likely want to rename it to `codex` after extracting it.
+## License
 
-</details>
-
-### Using Codex with your ChatGPT plan
-
-Run `codex` and select **Sign in with ChatGPT**. We recommend signing into your ChatGPT account to use Codex as part of your Plus, Pro, Business, Edu, or Enterprise plan. [Learn more about what's included in your ChatGPT plan](https://help.openai.com/en/articles/11369540-codex-in-chatgpt).
-
-You can also use Codex with an API key, but this requires [additional setup](https://developers.openai.com/codex/auth#sign-in-with-an-api-key).
-
-## Docs
-
-- [**Codex Documentation**](https://developers.openai.com/codex)
-- [**Contributing**](./docs/contributing.md)
-- [**Installing & building**](./docs/install.md)
-- [**Open source fund**](./docs/open-source-fund.md)
-
-This repository is licensed under the [Apache-2.0 License](LICENSE).
+This repository is licensed under the [Apache-2.0 License](LICENSE), as Codex is.
